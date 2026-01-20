@@ -1,0 +1,110 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Blog API - Tech Challenge",
+    "description": "API para gerenciamento de postagens de blog",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Servidor Local"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Post": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string", "example": "65a9f..." },
+          "titulo": { "type": "string", "example": "Meu Primeiro Post" },
+          "conteudo": { "type": "string", "example": "Conteúdo do post..." },
+          "autor": { "type": "string", "example": "Gustavo Lima" },
+          "dataCriacao": { "type": "string", "format": "date-time" }
+        }
+      },
+      "PostInput": {
+        "type": "object",
+        "required": ["titulo", "conteudo", "autor"],
+        "properties": {
+          "titulo": { "type": "string" },
+          "conteudo": { "type": "string" },
+          "autor": { "type": "string" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/posts": {
+      "get": {
+        "summary": "Listar todos os posts",
+        "tags": ["Posts"],
+        "responses": {
+          "200": {
+            "description": "Lista de posts retornada com sucesso",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } } } }
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar um novo post",
+        "tags": ["Posts"],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PostInput" } } }
+        },
+        "responses": {
+          "201": { "description": "Post criado com sucesso" }
+        }
+      }
+    },
+    "/posts/{id}": {
+      "get": {
+        "summary": "Obter post por ID",
+        "tags": ["Posts"],
+        "parameters": [
+          { "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Dados do post" },
+          "404": { "description": "Post não encontrado" }
+        }
+      },
+      "put": {
+        "summary": "Atualizar post",
+        "tags": ["Posts"],
+        "parameters": [
+          { "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PostInput" } } }
+        },
+        "responses": {
+          "200": { "description": "Post atualizado" }
+        }
+      },
+      "delete": {
+        "summary": "Deletar post",
+        "tags": ["Posts"],
+        "parameters": [
+          { "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Post excluído" }
+        }
+      }
+    },
+    "/posts/search": {
+      "get": {
+        "summary": "Buscar posts por termo",
+        "tags": ["Busca"],
+        "parameters": [
+          { "in": "query", "name": "q", "schema": { "type": "string" }, "description": "Termo de busca" }
+        ],
+        "responses": {
+          "200": { "description": "Resultado da busca" }
+        }
+      }
+    }
+  }
+}
