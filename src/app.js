@@ -1,6 +1,9 @@
 const express = require('express');
 const cors = require('cors');
 const postRoutes = require('./routes/postRoutes');
+const authRoutes = require('./routes/authRoutes');
+const teacherRoutes = require('./routes/teacherRoutes');
+const studentRoutes = require('./routes/studentRoutes');
 const connectDB = require('./database/conn');
 
 const swaggerUi = require('swagger-ui-express');
@@ -24,5 +27,8 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 app.use('/posts', postRoutes);
+app.use('/auth', authRoutes);
+app.use('/teachers', teacherRoutes);
+app.use('/students', studentRoutes);
 
 module.exports = app;
