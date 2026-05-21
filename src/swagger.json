@@ -2,109 +2,139 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Blog API - Tech Challenge",
-    "description": "API para gerenciamento de postagens de blog",
-    "version": "1.0.0"
+    "version": "2.0.0",
+    "description": "API para gerenciamento de postagens de blog, autenticação e administração de professores e estudantes."
   },
   "servers": [
     {
-      "url": "/",
+      "url": "http://localhost:3000",
       "description": "Servidor Local"
     }
   ],
-  "components": {
-    "schemas": {
-      "Post": {
-        "type": "object",
-        "properties": {
-          "_id": { "type": "string", "example": "65a9f..." },
-          "titulo": { "type": "string", "example": "Meu Primeiro Post" },
-          "conteudo": { "type": "string", "example": "Conteúdo do post..." },
-          "autor": { "type": "string", "example": "Gustavo Lima" },
-          "dataCriacao": { "type": "string", "format": "date-time" }
-        }
-      },
-      "PostInput": {
-        "type": "object",
-        "required": ["titulo", "conteudo", "autor"],
-        "properties": {
-          "titulo": { "type": "string" },
-          "conteudo": { "type": "string" },
-          "autor": { "type": "string" }
-        }
-      }
-    }
-  },
   "paths": {
-    "/posts": {
-      "get": {
-        "summary": "Listar todos os posts",
-        "tags": ["Posts"],
-        "responses": {
-          "200": {
-            "description": "Lista de posts retornada com sucesso",
-            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } } } }
-          }
-        }
-      },
+    "/auth/login": {
       "post": {
-        "summary": "Criar um novo post",
-        "tags": ["Posts"],
+        "tags": ["Autenticação"],
+        "summary": "Fazer login como Professor",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PostInput" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "senha"],
+                "properties": {
+                  "email": { "type": "string", "example": "professor@fiap.com.br" },
+                  "senha": { "type": "string", "example": "senha123" }
+                }
+              }
+            }
+          }
         },
         "responses": {
-          "201": { "description": "Post criado com sucesso" }
+          "200": { "description": "Login efetuado com sucesso" },
+          "401": { "description": "Credenciais inválidas" },
+          "500": { "description": "Erro interno" }
         }
       }
     },
-    "/posts/{id}": {
+    "/posts": {
       "get": {
-        "summary": "Obter post por ID",
         "tags": ["Posts"],
-        "parameters": [
-          { "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "Dados do post" },
-          "404": { "description": "Post não encontrado" }
-        }
+        "summary": "Listar todos os posts",
+        "responses": { "200": { "description": "Sucesso" } }
       },
-      "put": {
-        "summary": "Atualizar post",
+      "post": {
         "tags": ["Posts"],
-        "parameters": [
-          { "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }
-        ],
+        "summary": "Criar um novo post",
         "requestBody": {
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PostInput" } } }
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["titulo", "conteudo", "autor"],
+                "properties": {
+                  "titulo": { "type": "string", "example": "Novidades do React Native" },
+                  "conteudo": { "type": "string", "example": "Conteúdo completo da Fase 04..." },
+                  "autor": { "type": "string", "example": "Professor FIAP" }
+                }
+              }
+            }
+          }
         },
-        "responses": {
-          "200": { "description": "Post atualizado" }
-        }
-      },
-      "delete": {
-        "summary": "Deletar post",
-        "tags": ["Posts"],
-        "parameters": [
-          { "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "Post excluído" }
-        }
+        "responses": { "201": { "description": "Criado" } }
       }
     },
     "/posts/search": {
       "get": {
+        "tags": ["Posts"],
         "summary": "Buscar posts por termo",
-        "tags": ["Busca"],
         "parameters": [
-          { "in": "query", "name": "q", "schema": { "type": "string" }, "description": "Termo de busca" }
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string", "example": "React" } }
         ],
-        "responses": {
-          "200": { "description": "Resultado da busca" }
-        }
+        "responses": { "200": { "description": "Sucesso" } }
       }
+    },
+    "/posts/{id}": {
+      "get": { "tags": ["Posts"], "summary": "Obter post por ID", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Sucesso" } } },
+      "put": { "tags": ["Posts"], "summary": "Atualizar post", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Sucesso" } } },
+      "delete": { "tags": ["Posts"], "summary": "Deletar post", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Sucesso" } } }
+    },
+    "/students": {
+      "get": { "tags": ["Estudantes"], "summary": "Listar todos os estudantes", "responses": { "200": { "description": "Sucesso" } } },
+      "post": {
+        "tags": ["Estudantes"],
+        "summary": "Cadastrar um novo estudante",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome", "email"],
+                "properties": {
+                  "nome": { "type": "string", "example": "Carlos Silva" },
+                  "email": { "type": "string", "example": "carlos@estudante.com" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Criado" } }
+      }
+    },
+    "/students/{id}": {
+      "put": { "tags": ["Estudantes"], "summary": "Atualizar estudante", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Sucesso" } } },
+      "delete": { "tags": ["Estudantes"], "summary": "Deletar estudante", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Sucesso" } } }
+    },
+    "/teachers": {
+      "get": { "tags": ["Professores"], "summary": "Listar todos os professores", "responses": { "200": { "description": "Sucesso" } } },
+      "post": {
+        "tags": ["Professores"],
+        "summary": "Cadastrar um novo professor (Use para criar seu teste!)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nome", "email", "senha"],
+                "properties": {
+                  "nome": { "type": "string", "example": "Gustavo Oliveira" },
+                  "email": { "type": "string", "example": "gustavo@fiap.com.br" },
+                  "senha": { "type": "string", "example": "senha123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Criado" } }
+      }
+    },
+    "/teachers/{id}": {
+      "put": { "tags": ["Professores"], "summary": "Atualizar professor", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Sucesso" } } },
+      "delete": { "tags": ["Professores"], "summary": "Deletar professor", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Sucesso" } } }
     }
   }
 }

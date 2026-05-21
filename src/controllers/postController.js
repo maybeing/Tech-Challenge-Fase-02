@@ -12,10 +12,10 @@ exports.createPost = async (req, res) => {
 
 exports.getAllPosts = async (req, res) => {
     try {
-        const posts = await Post.find().sort({ dataCriacao: -1 });
+        const posts = await Post.find({}); 
         res.json(posts);
     } catch (error) {
-        res.status(500).json({ error: 'Erro ao buscar postagens' });
+        res.status(500).json({ error: 'Erro ao buscar postagens', detalhes: error.message });
     }
 };
 
